@@ -32,6 +32,8 @@ Copy-Item .env.example .env
 
 Set `DATABASE_URL` and replace `JWT_SECRET` in `.env`. Preserve an existing configuration when updating. Create the schema explicitly, then create an administrator interactively:
 
+The backend loads `backend/.env` relative to its own source location, so commands can be started from the repository root or another working directory. Database pool limits and connection timeouts can be tuned with `DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW`, `DATABASE_POOL_TIMEOUT_SECONDS`, `DATABASE_POOL_RECYCLE_SECONDS`, and `DATABASE_CONNECT_TIMEOUT_SECONDS`; their defaults are listed in `.env.example`.
+
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.init_db --create-database
 .\.venv\Scripts\python.exe -m scripts.create_admin
@@ -69,6 +71,8 @@ Set `TEST_DATABASE_URL` to a disposable MySQL database ending in `_test`, then r
 ```
 
 Tests recreate their target schema. Never use the application database. The recorded run passed 16 tests with an existing Starlette/httpx deprecation warning; a later local smoke check verified a cited Groq answer and a live admin cohort report. Docker runtime remains unverified.
+
+GitHub Actions runs the frontend production build and configuration tests on pushes and pull requests. Those configuration tests do not need MySQL; the API integration suite runs only when a disposable `TEST_DATABASE_URL` is explicitly provided. Production deployments should set secrets in the hosting platform, keep the frontend and API on the same origin (the React build uses relative `/api` requests), and serve the app behind HTTPS.
 
 ## Container configuration
 
